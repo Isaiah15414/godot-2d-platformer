@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cpqrndr7hmvsj"]
+
+[ext_resource type="Script" uid="uid://bljglloe1u5gy" path="res://Player/player.gd" id="1_4ntmi"]
+[ext_resource type="PackedScene" uid="uid://dg5d034wbk70h" path="res://Components/gravity_component.tscn" id="2_btcbx"]
+[ext_resource type="PackedScene" uid="uid://c40jwlhnheeca" path="res://Components/input_component.tscn" id="3_btcbx"]
+[ext_resource type="PackedScene" uid="uid://c76ewtvcvwyxn" path="res://Components/movement_component.tscn" id="4_gwnis"]
+[ext_resource type="PackedScene" uid="uid://dfuvxf6wbppdt" path="res://Components/jump_component.tscn" id="5_k53q1"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g4v7s"]
+
+[node name="Player" type="CharacterBody2D" unique_id=1572726573 node_paths=PackedStringArray("gravity_component", "input_component", "movement_component", "jump_component")]
+collision_mask = 14
+script = ExtResource("1_4ntmi")
+gravity_component = NodePath("GravityComponent")
+input_component = NodePath("InputComponent")
+movement_component = NodePath("MovementComponent")
+jump_component = NodePath("JumpComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=398705844]
+shape = SubResource("CapsuleShape2D_g4v7s")
+
+[node name="GravityComponent" parent="." unique_id=1283966100 instance=ExtResource("2_btcbx")]
+
+[node name="InputComponent" parent="." unique_id=1978370661 instance=ExtResource("3_btcbx")]
+
+[node name="MovementComponent" parent="." unique_id=1100745526 instance=ExtResource("4_gwnis")]
+
+[node name="JumpComponent" parent="." unique_id=1933677843 instance=ExtResource("5_k53q1")]
+jump_velocity = -350.0

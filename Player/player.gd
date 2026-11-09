@@ -14,10 +14,10 @@ func _physics_process(delta: float) -> void:
 	# Gravity
 	gravity_component.handle_gravity(self, delta)
 	# Movement
-	movement_component.handle_horizontal_movement(self, input_component.horizontal_input)
+	movement_component.handle_horizontal_movement(self, input_component.horizontal_input, true)
 	#animation_component.handle_move_animation(input_component.horizontal_input)
 	# Jump
-	jump_component.handle_jump(self, input_component.handle_jump_input())
+	jump_component.handle_jump(self, input_component.get_jump_input_pressed(), input_component.get_jump_input_released())
 	#animation_component.handle_jump_animation(jump_component.is_jumping, gravity_component.is_falling)
 
 	move_and_slide()

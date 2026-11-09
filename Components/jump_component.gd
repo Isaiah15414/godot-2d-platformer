@@ -1,11 +1,51 @@
 class_name JumpComponent extends Node
 
-@export var jump_velocity: float = -350.0
+@export var jump_velocity: float = -350
+@export var jump_buffer_timer: Timer
+@export var coyote_timer: Timer
+# Wait Time: 5 frames / 60 frames per second = 0.08 seconds
 
+var is_rising: bool = false
 var is_jumping: bool = false
+var was_on_floor: bool = false
 
-func handle_jump(body: CharacterBody2D, want_to_jump: bool) -> void:
-	if want_to_jump and body.is_on_floor():
-		body.velocity.y = jump_velocity
+func jump(body: CharacterBody2D):
+	body.velocity.y = jump_velocity
+	is_jumping = true
+	jump_buffer_timer.stop()
+	coyote_timer.stop()
+
+func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released) -> void:
+	# Stop jumping if body has just landed
+	if body.is_on_floor() and not was_on_floor and is_jumping:
+		is_jumping = false
 	
-	is_jumping = body.velocity.y < 0 and not body.is_on_floor()
+	# Jump if body tries to jump off floor or shortly after falling off ledge
+	if jump_pressed and (body.is_on_floor() or not coyote_timer.is_stopped()):
+		jump(body)
+	
+	handle_coyote_time(body)
+	handle_jump_buffer(body, jump_pressed)
+	handle_variable_jump_height(body, jump_released)
+	
+	is_rising = body.velocity.y < 0 and not body.is_on_floor()
+	was_on_floor = body.is_on_floor()
+
+func handle_coyote_time(body: CharacterBody2D) -> void:
+	# Start coyote timer if body has just stepped off ledge
+	if not body.is_on_floor() and was_on_floor and not is_jumping:
+		coyote_timer.start()
+
+func handle_jump_buffer(body: CharacterBody2D, jump_pressed: bool):
+	# Start jump buffer if body tries to jump while in the air
+	if jump_pressed and not body.is_on_floor():
+		jump_buffer_timer.start()
+	
+	# Jump if body touches floor shortly after pressing jump
+	if body.is_on_floor() and not jump_buffer_timer.is_stopped():
+		jump(body)
+
+func handle_variable_jump_height(body: CharacterBody2D, jump_released: bool) -> void:
+	# Start falling if player releases jump button mid-jump
+	if jump_released and is_rising:
+		body.velocity.y = 0

@@ -2,10 +2,15 @@
 
 [ext_resource type="Script" uid="uid://b22iiegt4nk43" path="res://Components/jump_component.gd" id="1_oaerm"]
 
-[node name="JumpComponent" type="Node" unique_id=1933677843 node_paths=PackedStringArray("jump_buffer_timer", "coyote_timer")]
+[node name="JumpComponent" type="Node" unique_id=1933677843 node_paths=PackedStringArray("wall_jump_timer", "jump_buffer_timer", "coyote_timer")]
 script = ExtResource("1_oaerm")
+wall_jump_timer = NodePath("WallJumpTimer")
 jump_buffer_timer = NodePath("JumpBufferTimer")
 coyote_timer = NodePath("CoyoteTimer")
+
+[node name="WallJumpTimer" type="Timer" parent="." unique_id=490822201]
+wait_time = 0.1
+one_shot = true
 
 [node name="JumpBufferTimer" type="Timer" parent="." unique_id=1883443308]
 wait_time = 0.1

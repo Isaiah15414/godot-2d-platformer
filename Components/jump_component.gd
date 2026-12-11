@@ -1,13 +1,17 @@
 class_name JumpComponent extends Node
 
-@export var jump_velocity: float = -350
-@export var jump_buffer_timer: Timer
-@export var coyote_timer: Timer
-# Wait Time: 5 frames / 60 frames per second = 0.08 seconds
+@export var jump_velocity := -300
+@export var wall_jump_velocity := 100
 
-var is_rising: bool = false
-var is_jumping: bool = false
-var was_on_floor: bool = false
+@export_subgroup("Timers")
+@export var wall_jump_timer: Timer
+@export var jump_buffer_timer: Timer
+@export var coyote_timer: Timer # Wait Time: 5 frames / 60 frames per second = 0.08 seconds
+
+var is_rising := false
+var is_jumping := false
+var was_on_floor := false
+var was_on_wall := false
 
 func jump(body: CharacterBody2D):
 	body.velocity.y = jump_velocity
@@ -15,14 +19,20 @@ func jump(body: CharacterBody2D):
 	jump_buffer_timer.stop()
 	coyote_timer.stop()
 
-func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released) -> void:
-	# Stop jumping if body has just landed
-	if body.is_on_floor() and not was_on_floor and is_jumping:
+func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released: bool, look_direction: int) -> void:
+	# Stop jumping if body has just hit surface
+	if (body.is_on_floor() or body.is_on_wall()) and not was_on_floor and not was_on_wall and is_jumping:
 		is_jumping = false
+		wall_jump_timer.stop()
 	
-	# Jump if body tries to jump off floor or shortly after falling off ledge
-	if jump_pressed and (body.is_on_floor() or not coyote_timer.is_stopped()):
+	# Jump if body tries to jump off surface during coyote time
+	if jump_pressed and (body.is_on_floor() or body.is_on_wall() or not coyote_timer.is_stopped()):
 		jump(body)
+	
+	# Start wall jump timer if body has just jumped off wall
+	if jump_pressed and body.is_on_wall():
+		body.velocity.x = wall_jump_velocity * -look_direction
+		wall_jump_timer.start()
 	
 	handle_coyote_time(body)
 	handle_jump_buffer(body, jump_pressed)
@@ -30,22 +40,23 @@ func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released) -> vo
 	
 	is_rising = body.velocity.y < 0 and not body.is_on_floor()
 	was_on_floor = body.is_on_floor()
+	was_on_wall = body.is_on_wall()
 
 func handle_coyote_time(body: CharacterBody2D) -> void:
-	# Start coyote timer if body has just stepped off ledge
-	if not body.is_on_floor() and was_on_floor and not is_jumping:
+	# Start coyote timer if body has just moved off surface
+	if not body.is_on_floor() and not body.is_on_wall() and (was_on_floor or was_on_wall) and not is_jumping:
 		coyote_timer.start()
 
 func handle_jump_buffer(body: CharacterBody2D, jump_pressed: bool):
-	# Start jump buffer if body tries to jump while in the air
+	# Start jump buffer timer if body tries to jump while in the air
 	if jump_pressed and not body.is_on_floor():
 		jump_buffer_timer.start()
 	
-	# Jump if body touches floor shortly after pressing jump
-	if body.is_on_floor() and not jump_buffer_timer.is_stopped():
+	# Jump if body touches surface shortly after pressing jump
+	if (body.is_on_floor() or body.is_on_wall()) and not jump_buffer_timer.is_stopped():
 		jump(body)
 
 func handle_variable_jump_height(body: CharacterBody2D, jump_released: bool) -> void:
-	# Start falling if player releases jump button mid-jump
+	# Start falling if player releadses jump button mid-jump
 	if jump_released and is_rising:
-		body.velocity.y = 0
+		body.velocity.y /= 2

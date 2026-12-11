@@ -9,15 +9,17 @@ extends CharacterBody2D
 @export_subgroup("Effects Components")
 @export var animation_component: AnimationComponent
 
-
 func _physics_process(delta: float) -> void:
-	# Gravity
+	# Physics
 	gravity_component.handle_gravity(self, delta)
-	# Movement
-	movement_component.handle_horizontal_movement(self, input_component.horizontal_input, true)
+	movement_component.handle_horizontal_movement(self, input_component.horizontal_input)
+	jump_component.handle_jump(self, 
+		input_component.get_jump_input_pressed(), 
+		input_component.get_jump_input_released(), 
+		input_component.look_direction)
+	
+	# Effects
 	#animation_component.handle_move_animation(input_component.horizontal_input)
-	# Jump
-	jump_component.handle_jump(self, input_component.get_jump_input_pressed(), input_component.get_jump_input_released())
 	#animation_component.handle_jump_animation(jump_component.is_jumping, gravity_component.is_falling)
 
 	move_and_slide()

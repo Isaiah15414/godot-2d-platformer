@@ -18,4 +18,3 @@ func handle_horizontal_movement(body: CharacterBody2D, direction: float) -> void
 		body.velocity.x = move_toward(body.velocity.x, direction * speed, velocity_change_speed)
 	else:
 		body.velocity.x = direction * speed 
-	

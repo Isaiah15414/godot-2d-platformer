@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://c1f87jjxg0t72"]
+
+[ext_resource type="Script" uid="uid://q4viqkjfvw1h" path="res://Components/dash_component.gd" id="1_0685t"]
+
+[node name="DashComponent" type="Node" unique_id=834730598 node_paths=PackedStringArray("dash_cooldown_timer", "dash_duration_timer")]
+script = ExtResource("1_0685t")
+dash_cooldown_timer = NodePath("DashCooldownTimer")
+dash_duration_timer = NodePath("DashDurationTimer")
+
+[node name="DashCooldownTimer" type="Timer" parent="." unique_id=1115570958]
+one_shot = true
+
+[node name="DashDurationTimer" type="Timer" parent="." unique_id=987434534]
+wait_time = 0.2
+one_shot = true

@@ -19,14 +19,14 @@ func jump(body: CharacterBody2D):
 	jump_buffer_timer.stop()
 	coyote_timer.stop()
 
-func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released: bool, look_direction: int) -> void:
+func handle_jump(body: CharacterBody2D, jump_pressed: bool, jump_released: bool, look_direction: int, is_dashing: bool) -> void:
 	# Stop jumping if body has just hit surface
-	if (body.is_on_floor() or body.is_on_wall()) and not was_on_floor and not was_on_wall and is_jumping:
+	if is_jumping and not was_on_floor and not was_on_wall and (body.is_on_floor() or body.is_on_wall()):
 		is_jumping = false
 		wall_jump_timer.stop()
 	
 	# Jump if body tries to jump off surface during coyote time
-	if jump_pressed and (body.is_on_floor() or body.is_on_wall() or not coyote_timer.is_stopped()):
+	if jump_pressed and not is_dashing and (body.is_on_floor() or body.is_on_wall() or not coyote_timer.is_stopped()):
 		jump(body)
 	
 	# Start wall jump timer if body has just jumped off wall

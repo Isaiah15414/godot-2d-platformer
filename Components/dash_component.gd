@@ -1,6 +1,6 @@
 class_name DashComponent extends Node
 
-@export var dash_speed := 400
+@export var dash_speed := 400.0
 @export var dash_cooldown_timer: Timer
 @export var dash_duration_timer: Timer
 
@@ -10,11 +10,10 @@ var is_dashing := false
 func dash(body: CharacterBody2D, look_direction: int) -> void:
 	is_dashing = true
 	can_dash = false
-	dash_cooldown_timer.start()
-	dash_duration_timer.start()
-
 	body.velocity.x = dash_speed * look_direction
 	body.velocity.y = 0
+	dash_cooldown_timer.start()
+	dash_duration_timer.start()
 
 func handle_dash(body: CharacterBody2D, dash_pressed: bool, look_direction: int) -> void:
 	# Dash if dash cooldown has passed and dash ability has been restored

@@ -2,7 +2,7 @@ class_name GravityComponent extends Node
 
 @export var gravity := 1000.0
 @export var wall_gravity := 250.0
-@export var wall_slide_velocity := 200
+@export var wall_slide_velocity := 200.0
 var is_falling := false
 
 func handle_gravity(body: CharacterBody2D, is_dashing: bool, delta: float) -> void:
